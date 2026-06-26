@@ -13,17 +13,17 @@ sem_t mutex_sem, empty, full;
 
 void* producer(void* arg) {
     for (int i = 0; i < 10; i++) {
-        int item = rand() % 100; // Produce an item
+        int item = rand() % 100;
 
-        sem_wait(&empty); // Wait for an empty slot
-        sem_wait(&mutex_sem); // Enter critical section
+        sem_wait(&empty);
+        sem_wait(&mutex_sem);
 
         buffer[in] = item;
         printf("Producer placed item %d at slot %d\n", item, in);
         in = (in + 1) % BUFFER_SIZE;
 
-        sem_post(&mutex_sem); // Leave critical section
-        sem_post(&full);  // Signal that buffer has data
+        sem_post(&mutex_sem);
+        sem_post(&full);
         sleep(1);
     }
     return NULL;
@@ -31,15 +31,15 @@ void* producer(void* arg) {
 
 void* consumer(void* arg) {
     for (int i = 0; i < 10; i++) {
-        sem_wait(&full);  // Wait for a full slot
-        sem_wait(&mutex_sem); // Enter critical section
+        sem_wait(&full); 
+        sem_wait(&mutex_sem);
 
         int item = buffer[out];
         printf("Consumer consumed item %d from slot %d\n", item, out);
         out = (out + 1) % BUFFER_SIZE;
 
-        sem_post(&mutex_sem); // Leave critical section
-        sem_post(&empty); // Signal an empty slot is free
+        sem_post(&mutex_sem);
+        sem_post(&empty);
         sleep(2);
     }
     return NULL;

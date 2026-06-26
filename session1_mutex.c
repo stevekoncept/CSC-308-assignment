@@ -7,7 +7,6 @@
 long counter = 0;
 pthread_mutex_t lock;
 
-// Thread function without mutex protection
 void* increment_without_mutex(void* arg) {
     for (int i = 0; i < ITERATIONS; i++) {
         counter++; 
@@ -15,7 +14,6 @@ void* increment_without_mutex(void* arg) {
     return NULL;
 }
 
-// Thread function with mutex protection
 void* increment_with_mutex(void* arg) {
     for (int i = 0; i < ITERATIONS; i++) {
         pthread_mutex_lock(&lock);
@@ -29,7 +27,6 @@ int main() {
     pthread_t threads[NUM_THREADS];
     pthread_mutex_init(&lock, NULL);
 
-    // 1. Run WITHOUT Mutex
     counter = 0;
     for (int i = 0; i < NUM_THREADS; i++) {
         pthread_create(&threads[i], NULL, increment_without_mutex, NULL);
@@ -40,7 +37,6 @@ int main() {
     printf("Expected Counter: %d\n", NUM_THREADS * ITERATIONS);
     printf("Without Mutex Lock Counter: %ld (Race conditions likely occurred!)\n\n", counter);
 
-    // 2. Run WITH Mutex
     counter = 0;
     for (int i = 0; i < NUM_THREADS; i++) {
         pthread_create(&threads[i], NULL, increment_with_mutex, NULL);

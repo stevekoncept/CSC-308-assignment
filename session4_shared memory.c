@@ -9,10 +9,8 @@
 #define SEGMENT_SIZE 1024
 
 int main() {
-    // Generate a unique system IPC key
     key_t shm_key = ftok("shm_buffer_file", 75);
     
-    // Allocate the shared memory block segment
     int shmid = shmget(shm_key, SEGMENT_SIZE, 0666 | IPC_CREAT);
     if (shmid < 0) {
         perror("Shared memory allocation failure");
@@ -26,25 +24,23 @@ int main() {
         exit(1);
     } 
     else if (process_id == 0) {
-        // --- Child Process Zone ---
-        sleep(2); // Await parent population execution
+        sleep(2);
         
         char shared_msg = (char) shmat(shmid, (void*)0, 0);
         printf("\n[Child Context] Read execution message text: \n--> %s\n", shared_msg);
         
-        shmdt(shared_msg); // Detach pointer segment
+        shmdt(shared_msg);
     } 
     else {
-        // --- Parent Process Zone ---
         char shared_msg = (char) shmat(shmid, (void*)0, 0);
         
         printf("[Parent Context] populating text to shared memory space...\n");
         strcpy(shared_msg, "System Core Handshake Code Completed Successfully!");
         
-        shmdt(shared_msg); // Detach pointer segment
+        shmdt(shared_msg);
         
-        wait(NULL); // Sync child lifespan cleanup
-        shmctl(shmid, IPC_RMID, NULL); // Reclaim allocated system segment
+        wait(NULL);
+        shmctl(shmid, IPC_RMID, NULL);
     }
 
     return 0;
